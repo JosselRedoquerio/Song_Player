@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUP Hymn Karaoke</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: { 700: '#800000', 800: '#660000', 900: '#4a0000' },
+                        gold: '#D4AF37',
+                        midnight: '#0a0a0a',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body id="mainBody"
+      class="min-h-screen flex flex-col bg-no-repeat bg-cover bg-center bg-fixed transition-all duration-500">
+
+<audio id="audio" preload="auto">
+    <source id="audioSource" src="audio/pup-hymn.mp3" type="audio/mpeg">
+</audio>
+
+    <header class="sticky top-0 z-50 bg-gradient-to-r from-maroon-900 via-maroon-700 to-maroon-900 dark:from-black dark:via-maroon-900 dark:to-black backdrop-blur-lg border-b-2 border-gold/50 px-4 md:px-10 py-3 md:py-4 flex items-center justify-between shadow-[0_4px_20px_-5px_rgba(212,175,55,0.3)] transition-all duration-500">
+        
+        <div class="flex items-center">
+            <div class="h-10 w-10 md:h-20 md:w-20 flex-shrink-0">
+                <img src="picture/pup-logo.png" alt="PUP Logo" class="object-contain w-full h-full drop-shadow-md">
+            </div>
+
+            <div class="ml-3 md:ml-6 flex flex-col justify-center">
+                <h1 class="text-white/80 dark:text-gold/60 text-[8px] md:text-xs tracking-[0.2em] md:tracking-[0.3em] uppercase font-bold leading-tight transition-colors">
+                    Polytechnic University of the Philippines
+                </h1>
+                <h2 class="text-lg md:text-4xl font-serif italic text-white leading-none mt-1">
+                    The Country's 1st Polytechnic U
+                </h2>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-4">
+            <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-white/10 transition-all text-gold active:scale-90" title="Toggle Dark Mode">
+                <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707m12.728 12.728L12 12z" />
+                </svg>
+            </button>
+
+    </header>
+
+<main class="flex-grow relative overflow-hidden flex">
+
+        <div id="leftContainer" class="w-1/2 h-full flex items-center justify-center relative z-20">
+    </div>
+
+<!-- LYRICS PANEL RIGHT SIDE -->
+<div id="lyricsContainer"
+     class="absolute right-0 top-0 h-full w-full md:w-1/2
+            overflow-y-auto pt-[40vh] pb-[50vh] px-8 md:px-16 text-left
+            backdrop-blur-xl bg-white/20 dark:bg-black/30
+            border-l border-white/20 dark:border-gold/30
+            no-scrollbar transition-all duration-500
+            pointer-events-auto">
+</div>
+
+</main>
+
+<footer class="fixed bottom-0 left-0 w-full z-50
+               bg-white/60 dark:bg-black/80
+               backdrop-blur-2xl border-t border-gold/30
+               py-5 md:py-6 px-4 md:px-6
+               shadow-[0_-12px_30px_rgba(128,0,0,0.15)]
+               transition-all duration-500">
+                   
+<div class="relative w-full max-w-5xl mx-auto mb-4">
+
+<!-- Toggle & Favorite Buttons Container -->
+<div class="absolute -top-7 right-0 flex flex-row items-center gap-2">
+    
+    <!-- Favorite Button (Left) -->
+    <button id="favoriteBtn"
+            class="w-9 h-9 md:w-9 md:h-9 flex items-center justify-center
+                   hover:scale-110 transition-all duration-300 cursor-pointer"
+            title="Add to Favorites">
+        <svg id="favoriteIcon" xmlns="http://www.w3.org/2000/svg"
+             class="w-5 h-5 md:w-6 md:h-6 stroke-current"
+             fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path id="starOutline"
+                  d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2
+                     9.24l5.46 4.73L5.82 21z" />
+        </svg>
+    </button>
+
+    <!-- Toggle Lyrics Button (Right) -->
+    <button id="toggleLyricsBtn"
+            class="w-9 h-9 md:w-9 md:h-9
+                   bg-[url('picture/hide-light.png')] dark:bg-[url('picture/hide-dark.png')]
+                   bg-center bg-contain bg-no-repeat
+                   hover:scale-110 transition-all duration-300
+                   cursor-pointer"
+            title="Show / Hide Lyrics">
+        <!-- No text inside, only background -->
+    </button>
+</div>
+
+    <!-- Progress Bar -->
+    <input type="range" id="progressBar" value="0" step="0.1"
+        class="w-full h-1 md:h-1.5 mt-2
+                appearance-none bg-maroon-200/50 dark:bg-zinc-800
+                rounded-full cursor-pointer
+                accent-maroon-700 dark:accent-gold
+                transition-all">
+
+    <!-- Time Labels -->
+    <div class="flex justify-between text-[10px] md:text-sm font-bold
+                text-maroon-900 dark:text-gold
+                -mt-1 mb-1 px-1 tracking-wide transition-colors">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+</div>
+
+            <!-- Playback Controls -->
+            <div class="flex items-center justify-center gap-4 md:gap-10">
+                <!-- Speed Buttons -->
+                <div class="flex gap-2 bg-white/10 dark:bg-black/20 backdrop-blur-lg px-3 py-2 rounded-full shadow-md border border-white/20 dark:border-white/10">
+                    <button onclick="setSpeed(1)" class="speed-btn text-sm md:text-base font-semibold text-gold bg-white/20 dark:bg-black/30 hover:bg-white/30 dark:hover:bg-black/40 rounded-full px-3 py-1 transition-all duration-300 shadow-md active-speed">
+                        1x
+                    </button>
+                    <button onclick="setSpeed(2)" class="speed-btn text-sm md:text-base font-semibold text-gold bg-white/20 dark:bg-black/30 hover:bg-white/30 dark:hover:bg-black/40 rounded-full px-3 py-1 transition-all duration-300">
+                        2x
+                    </button>
+                    <button onclick="setSpeed(3)" class="speed-btn text-sm md:text-base font-semibold text-gold bg-white/20 dark:bg-black/30 hover:bg-white/30 dark:hover:bg-black/40 rounded-full px-3 py-1 transition-all duration-300">
+                        3x
+                    </button>
+                </div>
+
+            <button 
+                id="playBtn"
+                class="relative w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-maroon-800 via-red-700 to-maroon-900 dark:from-gold dark:via-yellow-600 dark:to-gold/80 rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all duration-300 group"
+            >
+                <span class="absolute inset-0 rounded-full border-2 border-gold/40 animate-ping opacity-30 group-hover:opacity-60"></span>
+
+                <div id="playIcon"
+                    class="relative z-10 flex items-center justify-center w-auto h-auto scale-75 md:scale-90 dark:brightness-0">
+                    <!-- Your SVG or triangle icon goes here -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 24 24" class="w-6 h-6 md:w-8 md:h-8">
+                        <path d="M8 5v  14l11-7z"/>
+                    </svg>
+                </div>
+
+            </button>
+            
+            <div class="w-16 md:hidden"></div>
+            
+
+            <!-- Minus 1 Button -->
+            <button id="minus1Btn"
+                class="w-10 h-10 md:w-10 md:h-10
+                    bg-white/30 dark:bg-yellow-400/80
+                    backdrop-blur-xl
+                    rounded-full flex items-center justify-center
+                    border border-gray-300 dark:border-yellow-300
+                    shadow-md
+                    hover:scale-110 hover:bg-white/40 dark:hover:bg-yellow-300
+                    active:scale-95
+                    transition-all duration-300">
+
+                <img id="minus1Icon"
+                    src="picture/icon-off.png"
+                    class="h-5 w-5 md:h-6 md:w-6 object-contain brightness-100 dark:brightness-0"
+                    alt="Minus 1 Toggle">
+
+            </button>
+
+            <!-- Volume Button with Slider -->
+            <div class="relative flex items-center">
+            <!-- Volume Icon (background only, adaptive for dark mode) -->
+            <div id="volumeBtn"
+                class="w-10 h-10 md:w-10 md:h-10
+                        bg-[url('picture/volume.png')] bg-center bg-contain bg-no-repeat
+                        dark:bg-[url('picture/volume-dark.png')]
+                        cursor-pointer"
+                title="Volume Control">
+            </div>
+
+                <!-- Volume Slider (hidden by default, to the right) -->
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01"
+                    class="absolute left-full top-1/2 -translate-y-1/2 ml-2
+                            w-28 md:w-32 h-1 rounded-full accent-maroon-700 dark:accent-gold
+                            bg-maroon-200/50 dark:bg-zinc-800 appearance-none cursor-pointer
+                            opacity-0 pointer-events-none transition-all duration-300">
+            </div>
+        </div>
+    </footer>
+    
+<!-- CENTRAL FRAME / IMAGE -->
+<div id="centerFrame" class="absolute inset-0 flex items-center justify-center transition-opacity duration-700 z-10">
+</div>
+
+
+   <!-- VIDEO BACKGROUND -->
+<div id="videoContainer" class="absolute top-0 left-0 w-full h-full transition-all duration-700">
+    <video muted loop playsinline id="bgVideo" class="w-full h-full object-cover">
+        <source src="pup-bg.mp4" type="video/mp4">
+    </video>
+</div>
+
+
+<!-- DARK OVERLAY -->
+<div class="video-overlay"></div>
+    <script src="js/effect.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
